@@ -51,3 +51,34 @@ const expoCommands = [
 ];
 
 export default expoCommands;
+
+for (const [name, summary, track] of [
+  ["build", "Gera IPA ou AAB assinado em cópia isolada do commit HEAD"],
+  ["submit", "Envia um pacote verificado ao TestFlight ou teste interno do Play", "beta"],
+  ["release", "Promove a versão beta selecionada para revisão de produção", "production"],
+]) {
+  const example = "millbody " + name + " --account arka --profile ~/arka.json --platform android" +
+    (track ? " --manifest ./manifest.json --track " + track : "") +
+    (name === "release" ? " --confirm arka" : "");
+  expoCommands.push({
+    name, aliases: [], archs: ["expo"], summary,
+    usage: example.replaceAll("arka", "<conta>"),
+    description: summary + ". Não altera a branch ativa. Use --dry-run para conferir a seleção.",
+    flags: [
+      { flags: "--account", description: "Código da marca." },
+      { flags: "--profile", description: "Perfil JSON privado fora do projeto." },
+      { flags: "--platform", description: track ? "ios ou android." : "ios, android ou all." },
+      { flags: "--dry-run", description: "Valida o plano localmente sem gerar ou enviar arquivos." },
+      ...(track ? [
+        { flags: "--manifest", description: "Caminho do manifest.json de build." },
+        { flags: "--track", description: track },
+      ] : [{ flags: "--output", description: "Diretório de saída. Padrão ~/.millbody/builds." }]),
+      ...(name === "release" ? [{ flags: "--confirm", description: "Repita o código da conta para autorizar produção." }] : []),
+    ],
+    examples: [example + " --dry-run"],
+    prerequisites: [track ? "Fastlane e acesso à loja" : "Git, Yarn e ferramentas nativas da plataforma"],
+    external: [track ? "Fastlane" : "Alderaan, Expo e Gradle ou Xcode"],
+    sideEffects: [track ? "Altera o estado do aplicativo na loja." : "Cria pacote assinado e manifesto."],
+    interactive: false,
+  });
+}

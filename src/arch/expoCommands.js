@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { distributionCommands } from "../distribution/options.js";
 import { runScript } from "./runner.js";
 import {
   ACCOUNT_REGEX,
@@ -105,5 +106,11 @@ export function makeExpoHandlers({
     }
   }
 
+  for (const command of distributionCommands) {
+    handlers[command] = async (options) => {
+      const { distribute } = await import("../distribution/pipeline.js");
+      return distribute(options);
+    };
+  }
   return handlers;
 }

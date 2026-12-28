@@ -51,7 +51,7 @@ const commands = [
   legacyCommands[2],
   ...sharedCommands.slice(3, 5),
   expoCommands[1],
-  expoCommands[2],
+  ...expoCommands.slice(2),
   sharedCommands[5],
   sharedCommands[6],
 ];

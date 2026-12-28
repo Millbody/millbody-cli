@@ -17,6 +17,7 @@ import executeDoctor from "./commands/doctor.js";
 import executeSetup from "./commands/setup.js";
 import { makeExpoHandlers } from "./arch/expoCommands.js";
 import { resolveArch } from "./arch/detect.js";
+import { distributionCommands, distributionOptions, distributionProject } from "./distribution/options.js";
 import commands from "./commands/registry.js";
 import {
   getVersion,
@@ -44,17 +45,27 @@ export const defaultHandlers = {
 
 export function parseArgumentsIntoOptions(rawArgs) {
   let args;
+  const duplicates = new Set();
+  function value(input, flag, previous) {
+    if (previous !== undefined) duplicates.add(flag);
+    return input;
+  }
   try {
     args = arg(
       {
-        "--source": String,
+        "--profile": value,
+        "--platform": value,
+        "--manifest": value,
+        "--output": value,
+        "--confirm": value,
+        "--source": value,
         "-s": "--source",
-        "--account": String,
+        "--account": value,
         "-a": "--account",
-        "--track": String,
+        "--track": value,
         "-t": "--track",
-        "--arch": String,
-        "--project": String,
+        "--arch": value,
+        "--project": value,
         "-p": "--project",
         "--yes": Boolean,
         "-y": "--yes",
@@ -78,6 +89,8 @@ export function parseArgumentsIntoOptions(rawArgs) {
   }
 
   const firstPositional = args._[0];
+  const distribution = distributionCommands.includes(firstPositional);
+  if (distribution && duplicates.size) throw new Error("Opção duplicada: " + [...duplicates].join(", "));
   const isHelpCommand = firstPositional === "help";
   const helpSubcommand = isHelpCommand ? args._[1] : undefined;
   const hasHelpFlag = args["--help"];
@@ -85,7 +98,12 @@ export function parseArgumentsIntoOptions(rawArgs) {
 
   const helpTarget = hasHelpFlag && !isHelpCommand ? firstPositional : undefined;
 
+  const scoped = ["--profile", "--platform", "--manifest", "--output", "--confirm"];
+  if (!distribution && !isHelpCommand && scoped.some((key) => key in args)) {
+    throw new Error("Opção exclusiva dos comandos build, submit e release.");
+  }
   return {
+    ...(distribution && !hasHelpFlag && !hasVersionFlag ? distributionOptions(args) : {}),
     template: isHelpCommand ? "help" : firstPositional,
     helpSubcommand: helpTarget ?? helpSubcommand,
     source: args["--source"] === "root" ? "root" : "theme",
@@ -195,7 +213,9 @@ export async function cli(
     throw new Error(`${renderUnknownCommand(template, commands)}`);
   }
 
-  const { arch, projectDir } = resolveProjectArch(options, resolveArchFn);
+  const { arch, projectDir } = distributionCommands.includes(template)
+    ? { arch: "expo", projectDir: distributionProject(options) }
+    : resolveProjectArch(options, resolveArchFn);
   options = { ...options, projectDir };
 
   if (arch === "expo" && Object.hasOwn(expoHandlers, template)) {
