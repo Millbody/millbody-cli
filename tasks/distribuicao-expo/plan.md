@@ -26,21 +26,21 @@ A parte móvel inclui IPA e AAB assinados, envio para teste e submissão de prod
 
 Cada item estimado em até 30 minutos e verificável isoladamente.
 
-- [ ] T1 LOW. Registrar comandos, ajuda, seletores, validação e dry-run.
-- [ ] T2 MEDIUM. Validar inventário, perfil de marca e referências externas.
-- [ ] T3 MEDIUM. Criar snapshot por commit, isolar diretórios e limpar com segurança.
-- [ ] T4 MEDIUM. Resolver configuração Alderaan e recursos da marca com validação.
-- [ ] T5 MEDIUM. Aplicar a versão e o número reservados no prebuild isolado.
-- [ ] T6 MEDIUM. Integrar assinatura Android e construção AAB.
-- [ ] T7 MEDIUM. Integrar assinatura iOS e exportação IPA.
-- [ ] T8 MEDIUM. Verificar identidade e assinatura dos pacotes e persistir manifesto.
-- [ ] T9 MEDIUM. Implementar envio beta e submissão protegida no Play.
-- [ ] T10 MEDIUM. Implementar envio beta e submissão protegida na Apple.
-- [ ] T11 MEDIUM. Cobrir execução nas duas plataformas, retomada e falha parcial.
-- [ ] T12 MEDIUM. Testes de domínio, erros, regressões legacy e ajuda.
-- [ ] T13 MEDIUM. Integração com Git local e ferramentas falsas para duas contas.
-- [ ] T14 MEDIUM. Validar instalação empacotada, npm test e npm run test:coverage.
-- [ ] T15 LOW. Documentar operação e pendências externas em README e docs.
+- [x] T1 LOW. Registrar comandos, ajuda, seletores, validação e dry-run.
+- [x] T2 MEDIUM. Validar inventário, perfil de marca e referências externas.
+- [x] T3 MEDIUM. Criar snapshot por commit, isolar diretórios e limpar com segurança.
+- [x] T4 MEDIUM. Resolver configuração Alderaan e recursos da marca com validação.
+- [x] T5 MEDIUM. Aplicar a versão e o número reservados no prebuild isolado.
+- [x] T6 MEDIUM. Integrar assinatura Android e construção AAB.
+- [x] T7 MEDIUM. Integrar assinatura iOS e exportação IPA.
+- [x] T8 MEDIUM. Verificar identidade e assinatura dos pacotes e persistir manifesto.
+- [x] T9 MEDIUM. Implementar envio beta e submissão protegida no Play.
+- [x] T10 MEDIUM. Implementar envio beta e submissão protegida na Apple.
+- [x] T11 MEDIUM. Cobrir execução nas duas plataformas, retomada e falha parcial.
+- [x] T12 MEDIUM. Testes de domínio, erros, regressões legacy e ajuda.
+- [x] T13 MEDIUM. Integração com Git local e ferramentas falsas para duas contas.
+- [x] T14 MEDIUM. Validar instalação empacotada, npm test e npm run test:coverage.
+- [x] T15 LOW. Documentar operação e pendências externas em README e docs.
 
 ## Análise dual
 
@@ -68,3 +68,7 @@ Cada item estimado em até 30 minutos e verificável isoladamente.
 - A coordenação fornece conta, plataforma, diretório de projeto isolado, diretório temporário privado, perfil da plataforma, ambiente original, indicador de simulação, estágio e arquivo quando aplicável. O ambiente original nunca é herdado indiscriminadamente por ferramentas externas.
 - O adaptador nativo gera o artefato em área privada e verifica pacote e assinatura. O adaptador de lojas faz transporte e promoção. Cada adaptador valida os dados correspondentes ao estágio. O orquestrador verifica o manifesto e o hash antes de chamar o verificador nativo.
 - O uso conjunto de adaptadores injetáveis e testes herméticos permite validar a integração sem chaves de clientes.
+
+## Resultado de QA
+
+Aprovado para entrega local do CLI 2.1.0. A revisão identificou e confirmou a correção de duas lacunas. Os campos labels, icons e order do tema são preservados por conta. O envio beta Android rejeita códigos ultrapassados em qualquer faixa. O [registro de entrega](../../docs/007-distribuicao-expo.md) inclui os testes, o prebuild do app e os limites da homologação. Não houve envio nem publicação.
