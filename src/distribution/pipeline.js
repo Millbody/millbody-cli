@@ -9,9 +9,9 @@ async function build(ctx, output, deps) {
   const directory = destination(ctx, output);
   if (ctx.dryRun) return ctx.log(`Destino: ${directory}`);
   await isolated(ctx, async (job) => {
-    await prebuild(job);
+    const configuration = await prebuild(job);
     const artifact = await (deps.buildNative ?? buildNative)(job);
-    const signed = { ...job, artifact };
+    const signed = { ...job, artifact, configuration };
     await (deps.verifyNative ?? verifyNative)(signed);
     ctx.signal.throwIfAborted();
     const manifest = await saveBuild(signed, directory);
@@ -45,14 +45,16 @@ export async function distribute(options, deps = {}) {
     const signal = deps.signal ?? controller.signal;
     const commit = template === "build" ? await resolveCommit(source, signal) : undefined;
     const failures = [];
+    const snapshot = {};
     for (const target of targets) {
       signal.throwIfAborted();
       const ctx = {
-        ...target, source, commit, signal, log, env: deps.env ?? process.env,
+        ...target, source, commit, signal, log, snapshot, env: deps.env ?? process.env,
         fetch: deps.fetch ?? globalThis.fetch, run: deps.run,
       };
       const { account, platform, profile } = ctx;
       log(`${dryRun ? "Simulação " : ""}${template} ${account} ${platform} ${profile.appId} ${profile.version} (${profile.buildNumber}) ${commit ?? ctx.track}`);
+      if (template === "build") log(`Configuração de marca V${ctx.configurationVersion}`);
       try {
         (deps.validateNativeProfile ?? validateNativeProfile)({ ...ctx, dryRun: ctx.dryRun || Boolean(ctx.track) });
         if (ctx.track) (deps.validateStoreProfile ?? validateStoreProfile)(ctx);

@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { projectBrand } from "./configuration.js";
+import { required } from "./tools.js";
 import fs from "node:fs";
 import path from "node:path";
 import { ACCOUNT_REGEX } from "../git/accountBranch.js";
@@ -34,12 +37,13 @@ function selectFields(source, keys) {
   return Object.fromEntries(keys.filter((key) => Object.hasOwn(source, key)).map((key) => [key, source[key]]));
 }
 
-function publicConfig({ account, platform, profile }, data) {
+function publicConfig({ account, platform, profile }, data, embedded) {
   if (data?.account !== account || typeof data.appLabel !== "string" || !data.appLabel.trim() ||
       (data[platform]?.appId || data.appId) !== profile.appId) {
     throw new Error("A conta ou o appId do Alderaan diverge do perfil.");
   }
   const config = {
+    ...embedded,
     ...selectFields(data, ["account", "appId", "appLabel", "themeName", "appDescription", "appShortDescription",
       "disabledInappPurchase", "premiumModal"]),
     versionLabel: profile.version, versionNumber: profile.buildNumber,
@@ -63,28 +67,44 @@ export async function prepareBrand(ctx) {
   if (!env.EXPO_PUBLIC_ALDERAAN_TOKEN || !env.FA_TOKEN) {
     throw new Error("Defina EXPO_PUBLIC_ALDERAAN_TOKEN e FA_TOKEN no ambiente.");
   }
-  const base = publicUrl(env.EXPO_PUBLIC_ALDERAAN_URL);
+  const v2 = ctx.configurationVersion === 2;
+  const base = publicUrl(v2 ? env.MILLBODY_ALDERAAN_V2_URL : env.EXPO_PUBLIC_ALDERAAN_URL);
+  if (v2) required(/\/v2\/?$/.test(base.pathname), "Use MILLBODY_ALDERAAN_V2_URL com sufixo /v2.");
   const api = publicUrl(env.EXPO_PUBLIC_API_URL);
   if (base.search || base.hash || api.search || api.hash || /[\r\n$]/.test(env.EXPO_PUBLIC_API_URL)) {
     throw new Error("Use URLs públicas sem parâmetros, fragmentos ou interpolação.");
   }
   const endpoint = base.href.replace(/\/$/, "") + "/" + account + "/app";
-  const config = publicConfig(ctx, await request(ctx, endpoint, true, 2_000_000));
+  const load = () => request(ctx, endpoint, true, 2_000_000);
+  const snapshot = ctx.snapshot ?? {};
+  const data = v2 ? await (snapshot.brand ??= load()) : await load();
+  const projection = v2 ? projectBrand(ctx, data) : { config: data };
+  const config = publicConfig(ctx, projection.config, projection.embedded);
   fs.writeFileSync(path.join(projectDir, "millbody.json"), config);
   fs.writeFileSync(path.join(projectDir, "account.json"), JSON.stringify({ account }));
   fs.writeFileSync(path.join(projectDir, ".env.account"), `EXPO_PUBLIC_ACCOUNT=${account}\n`);
   fs.writeFileSync(path.join(projectDir, ".env"), `EXPO_PUBLIC_API_URL=${env.EXPO_PUBLIC_API_URL}\n`);
-  const images = await request(ctx, endpoint + "/images", true, 500_000);
+  const images = projection.images ?? await request(ctx, endpoint + "/images", true, 500_000);
   if (!Array.isArray(images) || images.length > 100) throw new Error("Lista de imagens inválida.");
   const dir = path.join(projectDir, "src/assets/images");
   fs.mkdirSync(dir, { recursive: true });
   const names = new Set();
+  const assets = [];
   for (const entry of images) {
     const code = entry?.code;
     if (typeof code !== "string" || !ACCOUNT_REGEX.test(code) || names.has(code.toLowerCase())) {
       throw new Error("Código de imagem inválido ou duplicado.");
     }
-    const image = await request(ctx, publicUrl(entry.uri).href, false, 16_000_000);
+    const url = publicUrl(entry.uri);
+    if (v2) {
+      required(ctx.assetHosts.includes(url.hostname) && !url.port && !url.hash, "Origem de imagem não autorizada no perfil.");
+      required(typeof entry.sha256 === "string" && /^[a-f0-9]{64}$/.test(entry.sha256), "SHA-256 de imagem ausente ou inválido.");
+    }
+    const image = await request(ctx, url.href, false, 16_000_000);
+    if (v2) {
+      required(createHash("sha256").update(image).digest("hex") === entry.sha256, "Imagem V2 diverge da revisão publicada.");
+      assets.push({ code, sha256: entry.sha256 });
+    }
     if (image.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("Imagem PNG inválida.");
     names.add(code.toLowerCase());
     fs.writeFileSync(path.join(dir, code + ".png"), image, { flag: "wx" });
@@ -92,4 +112,5 @@ export async function prepareBrand(ctx) {
   if (!["icon", "splashscreen"].every((name) => fs.existsSync(path.join(dir, name + ".png")))) {
     throw new Error("Imagens icon e splashscreen são obrigatórias.");
   }
+  if (v2) return { schemaVersion: 2, revision: data.revision, assets };
 }

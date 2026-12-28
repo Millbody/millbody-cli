@@ -28,7 +28,7 @@ function applyVersion({ projectDir, profile, platform }) {
 
 export async function prebuild(ctx) {
   await snapshot(ctx);
-  await prepareBrand(ctx);
+  const configuration = await prepareBrand(ctx);
   applyVersion(ctx);
   const { env, tempDir, account, projectDir: cwd, signal, run = execute } = ctx;
   const keep = ["PATH", "HOME", "LANG", "LC_ALL", "JAVA_HOME", "ANDROID_HOME", "ANDROID_SDK_ROOT", "DEVELOPER_DIR", "USER"];
@@ -56,4 +56,5 @@ export async function prebuild(ctx) {
   if (ctx.platform === "ios") {
     await run("pod", ["install"], { cwd: path.join(cwd, "ios"), env: safe, signal });
   }
+  return configuration;
 }

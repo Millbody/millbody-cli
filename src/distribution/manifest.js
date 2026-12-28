@@ -49,7 +49,7 @@ export async function saveBuild(ctx, directory) {
   try {
     fs.copyFileSync(ctx.artifact, target, fs.constants.COPYFILE_EXCL);
     required(await digest(target) === sha256, "Pacote modificado durante a cópia.");
-    const report = { ...identity(ctx), commit: ctx.commit, artifact: file, sha256 };
+    const report = { ...identity(ctx), commit: ctx.commit, artifact: file, sha256, configuration: ctx.configuration };
     fs.writeFileSync(manifest, JSON.stringify(report, null, 2) + "\n", { flag: "wx", mode: 0o600 });
     return manifest;
   } catch (error) {

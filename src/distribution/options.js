@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { configurationProfile } from "./configuration.js";
 import { walkUp } from "../arch/detect.js";
 import { ACCOUNT_REGEX } from "../git/accountBranch.js";
 
@@ -60,6 +61,7 @@ export function readProfiles(options) {
     throw new Error("Use --profile com um JSON válido fora do projeto.");
   }
   if (data?.account !== account) throw new Error("Conta do perfil divergente.");
+  const configuration = configurationProfile(data);
   return (platform === "all" ? ["android", "ios"] : [platform]).map((target) => {
     const item = data[target];
     if (!item || typeof item.appId !== "string" ||
@@ -69,6 +71,6 @@ export function readProfiles(options) {
       (target === "android" && item.buildNumber > 2100000000)) {
       throw new Error(`Confira appId, version (x.y.z) e buildNumber no perfil ${target}.`);
     }
-    return { platform: target, profile: item, account, track, dryRun: Boolean(dryRun) };
+    return { ...configuration, platform: target, profile: item, account, track, dryRun: Boolean(dryRun) };
   });
 }
