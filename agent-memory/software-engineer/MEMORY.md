@@ -99,3 +99,7 @@
 - Smoke: shimdir montado em tmpdir em runtime; NUNCA criar symlinks em `test/smoke/shims/` (versionado)
 - `npm_config_scripts_prepend_node_path` gera warning no npm 11; não usar
 - `doctor` e `resolveArch` continuam lançando fora de projeto (comportamento esperado)
+
+## Distribuição Expo
+
+A detecção de distribuição independe de millbody.json. O snapshot usa HEAD fixado e exclui configurações locais e chaves rastreadas. O preinstall do consumidor exige FA_TOKEN e escreve .npmrc e .yarnrc.yml, removidos antes de prebuild --no-install. iOS instala os pods separadamente. O perfil e os manifestos ficam fora do projeto. Validar recibos locais também em dry-run. As referências de assinatura não devem ser copiadas para millbody.json, consumido pelo JavaScript.
