@@ -129,3 +129,7 @@
 ## Distribuição Expo por conta
 
 O reconhecimento padrão do Expo depende de millbody.json. Um clone limpo precisa de identificação específica antes de materializar a conta. No app atual, o JSON também é importado no JavaScript, enquanto o plugin Android lê campos de assinatura do mesmo arquivo. Separar configuração pública, credenciais e ambiente dos processos. O prebuild deve isolar TMPDIR e garantir que account.json e .env.account apontem para a mesma marca. A distribuição 2.1.0 usa perfis externos, números por plataforma e promoção condicionada ao recibo beta. Preservar labels, icons e order no tema legado. Conferir todas as faixas Android antes da beta. Evidências e limites em docs/007-distribuicao-expo.md.
+
+## Dependências transitivas de desenvolvimento
+
+Para correções de dependências do ESLint dentro da faixa já permitida, conferir a entrada packages e a árvore dependencies no package-lock v2, além do seletor equivalente no Yarn 1. Validar npm ci e yarn install --frozen-lockfile em diretórios separados com --ignore-scripts para evitar o setup automático. Preservar as edições locais da master em qualquer integração dos lockfiles.
