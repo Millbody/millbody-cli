@@ -125,3 +125,7 @@
 ## Resultado tarefa 006
 - Release 2.0.3. 460 pass/0 fail/8 todo, cobertura 97.14/94.02/96.95 (gate 90/85/90), accountBranch.js 100% linhas. Commits `76fb364`→`530e705` sobre `1e382ff` (plano). Branch `account-branch` (worktree `.worktrees/account-branch`). NÃO mergeada — aguardar aprovação explícita do usuário; sem push/publish.
 - Mudanças de comportamento documentar: legacy push ref `<account>`→`accounts/<account>`; legacy exige `main` (falha se só master). Plano em `tasks/account-branch/plan.md`.
+
+## Distribuição Expo por conta
+
+O reconhecimento padrão do Expo depende de millbody.json. Um clone limpo precisa de identificação específica antes de materializar a conta. No app atual, o JSON também é importado no JavaScript, enquanto o plugin Android lê campos de assinatura do mesmo arquivo. Separar configuração pública, credenciais e ambiente dos processos. O prebuild deve isolar TMPDIR e garantir que account.json e .env.account apontem para a mesma marca. A proposta em tasks/distribuicao-expo/plan.md aguarda aprovação.
