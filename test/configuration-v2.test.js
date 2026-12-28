@@ -114,7 +114,7 @@ test("preserva ausência, nulo e lista vazia e recusa tipos incompatíveis", () 
   assert.deepEqual(apply({ navigationTabs: [] }).navigationTabs, []);
   for (const override of [
     { navigationTabs: [{ screen: "menu", show: "false" }] }, { navigationTabs: undefined },
-    { disabledInappPurchase: "true" }, { menuOptions: [false] }, { theme: { dimensions: { imageSmall: "20" } } },
+    { disabledInappPurchase: "true" }, { menuOptions: undefined }, { menuOptions: [false] }, { theme: { dimensions: { imageSmall: "20" } } },
     { theme: {} , screens: { menu: { chartHide: 1 } } }, { screens: { wods: { columnList: 2 } } },
   ]) assert.throws(() => apply(override));
   for (const override of [{ schemaVersion: 3 }, { account: "other" }, { revision: "" }, { build: {} }]) {

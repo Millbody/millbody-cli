@@ -49,7 +49,7 @@ function runtimeOf(data) {
   required(record(data) && record(data.theme) && Object.hasOwn(data, "screens") &&
     bool(data.disabledInappPurchase) &&
     (data.navigationTabs === null || (Array.isArray(data.navigationTabs) && data.navigationTabs.length <= 100)) &&
-    field(data.menuOptions, value => Array.isArray(value) && value.length <= 256 && value.every(name)), "Runtime V2 inválido.");
+    (data.menuOptions === null || (Array.isArray(data.menuOptions) && data.menuOptions.length <= 256 && data.menuOptions.every(name))), "Runtime V2 inválido.");
   const navigationTabs = data.navigationTabs?.map(tab => {
     required(record(tab) && name(tab.screen) && bool(tab.show), "Aba V2 inválida.");
     return { ...fields(tab, ["screen", "label", "icon"], string), show: tab.show };
