@@ -17,7 +17,8 @@ lane :distribute do
       current = tracks.find { |track| track.track == destination }
       releases = Array(current&.releases)
       UI.user_error!("Rollout pendente") if releases.any? { |release| release.status != "completed" }
-      codes = releases.flat_map { |release| release.version_codes }.map(&:to_i)
+      active = beta ? tracks.flat_map { |track| Array(track.releases) } : releases
+      codes = active.flat_map { |release| Array(release.version_codes) }.map(&:to_i)
       UI.user_error!("Versão já utilizada") if codes.any? { |code| code >= number.to_i }
       if beta
         uploaded = play.upload_bundle(package)
