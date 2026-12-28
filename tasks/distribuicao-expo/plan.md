@@ -1,6 +1,6 @@
 # Distribuição Expo por conta no Millbody CLI
 
-Proposta para aprovação. Base do CLI em master d52f083. A aprovação da proposta geral ainda precisa ser consolidada nas decisões abaixo.
+Escopo aprovado pelo usuário. Base do CLI em master d52f083.
 
 ## 0. SCOPE
 
@@ -55,8 +55,16 @@ Cada item estimado em até 30 minutos e verificável isoladamente.
 - Preservar create e demais fluxos existentes. Registrar comandos Expo em src/commands/registry/expo.js e makeExpoHandlers, aproveitando ajuda automática. Validar ferramentas apenas para o destino e estágio escolhidos com evaluateRequirements. Reutilizar findProjectRoot e ACCOUNT_REGEX onde aplicável.
 - Usar installProcMock, mockFetch e expoProject em test/helpers/world.js. O mesmo manifesto serve para simulação, submissão, promoção e retomada sem recompilar. Confirmar que os fixtures não exigem acesso externo.
 
-## Decisões para aprovação
+## Decisões aprovadas
 
-1. Limitar esta atualização à distribuição Expo móvel por conta, com iOS e Android, ou incluir outras plataformas e lotes agora?
-2. Preservar create e o comportamento anterior para contas ainda dependentes de branches? Para marcas migradas, adotar build --account em área temporária sem troca de branch.
-3. Usar perfis privados fornecidos pelo operador e números de build explícitos, sem implantar cofre ou serviço de versionamento no backend?
+1. Entregar a distribuição Expo móvel de uma conta por execução, com build assinado IPA ou AAB, opção para ambas as plataformas e envio explícito. Lotes de contas e TV ficam para etapas futuras.
+2. Preservar create, os comandos atuais e a arquitetura legacy. As marcas migradas adotam build --account em área temporária sem troca de branch. A detecção específica permite um clone do app sem millbody.json.
+3. Usar --profile com arquivo JSON privado que associa a conta a perfis android e ios. Cada plataforma informa appId, version e buildNumber. Os nomes das variáveis de ambiente referenciam material privado externo. O app isolado recebe a configuração pública e a versão daquela distribuição.
+4. Gerar Android sem android.key no JSON público e assinar o bundle por jarsigner fora do Gradle. No iOS usar equipe local com provisionamento automático do Xcode. Verificar a identidade antes de gravar o artefato.
+5. Enviar somente o pacote selecionado por --manifest, uma plataforma por vez. A promoção de produção exige confirmação expressa e o recibo de envio beta do mesmo arquivo. Conferir a situação de publicação gerenciada no Google Play.
+
+## Contrato entre módulos
+
+- A coordenação fornece conta, plataforma, diretório de projeto isolado, diretório temporário privado, perfil da plataforma, ambiente original, indicador de simulação, estágio e arquivo quando aplicável. O ambiente original nunca é herdado indiscriminadamente por ferramentas externas.
+- O adaptador nativo gera o artefato em área privada e verifica pacote e assinatura. O adaptador de lojas faz transporte e promoção. Cada adaptador valida os dados correspondentes ao estágio. O orquestrador verifica o manifesto e o hash antes de chamar o verificador nativo.
+- O uso conjunto de adaptadores injetáveis e testes herméticos permite validar a integração sem chaves de clientes.
