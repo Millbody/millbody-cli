@@ -390,7 +390,7 @@ Cada execução seleciona uma conta. Guarde seu perfil JSON fora do repositório
 
 Selecione `--account`, `--platform android|ios|all` e `--profile`. O parâmetro `--project` aponta para o checkout do app. Confira o commit de `HEAD` antes de distribuir. As edições locais ficam de fora. A cópia isolada recebe os dados e imagens da conta e executa o prebuild. `--output` permite escolher o diretório base de saída. Por padrão, cada pacote fica ao lado de `~/.millbody/builds/<conta>/<plataforma>/<número>/manifest.json`.
 
-Para o build real, forneça `EXPO_PUBLIC_API_URL` e `EXPO_PUBLIC_ALDERAAN_URL` com HTTPS no processo que inicia o CLI. Injete `EXPO_PUBLIC_ALDERAAN_TOKEN` para obter a configuração e `FA_TOKEN` para o registro privado de dependências, quando necessário. Não grave essas credenciais no projeto do app.
+Para o build real, forneça `EXPO_PUBLIC_API_URL` e `EXPO_PUBLIC_ALDERAAN_URL` com HTTPS no processo que inicia o CLI. Injete `EXPO_PUBLIC_ALDERAAN_TOKEN` para obter a configuração e `FA_TOKEN` para o registro privado de dependências. As duas variáveis são obrigatórias. Não grave essas credenciais no projeto do app.
 
 ```bash
 export PERFIL="$HOME/.millbody/profiles/demo.json"
@@ -417,6 +417,17 @@ millbody release --project ./app-mobile --account demo --platform android --prof
 ```
 
 Para solicitar a promoção real, substitua `--dry-run` por `--confirm demo`. A confirmação deve coincidir com a conta escolhida. Confira a publicação gerenciada no Google Play antes de confirmar. Conforme a configuração, a aprovação pode resultar em publicação automática. Para o iOS, use `--platform ios` e o manifesto correspondente nos dois comandos.
+
+---
+
+#### Como tratar um envio interrompido
+
+Antes do envio, o CLI grava `<artefato>.<faixa>.json.pending` com a identidade e o SHA-256. O sucesso transforma o arquivo em recibo. A presença de um recibo ou de um registro pendente impede uma segunda tentativa para a mesma faixa.
+
+1. Confira se o processo terminou. Na loja, verifique conta, aplicativo, plataforma, versão, número, faixa e estado de processamento. Compare o SHA-256 do pacote com o manifesto e o registro local. Confira o hash remoto quando disponível.
+2. Se a loja confirmar que a operação não ocorreu e não houver processamento pendente, arquive o registro fora da pasta daquele pacote antes de tentar novamente.
+3. Se a loja confirmar a operação para o mesmo pacote, não repita o envio. Recupere o recibo verificado do executor. Se só houver o registro pendente original, a equipe de distribuição pode reconciliá-lo após confirmar a identidade e a conclusão na loja, preservando o conteúdo e retirando apenas o sufixo `.pending`. Registre a evidência no histórico de distribuição.
+4. Na dúvida, mantenha o bloqueio. O CLI não decide sozinho se uma falha de comunicação significa que a loja recebeu o pacote.
 
 ---
 
