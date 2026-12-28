@@ -10,6 +10,11 @@ describe("Distribuição Expo por conta", () => {
     const repo = project(t);
     const before = repo.git("status", "--porcelain");
     const brands = ["acme", "demo"].map((account) => brand(repo, account));
+    for (const { config } of brands) {
+      config.theme.labels = { menu: "Menu " + config.account };
+      config.theme.icons = { menu: { type: "ionicon", value: "icon-" + config.account } };
+      config.theme.order = config.account === "demo" ? ["menu", "social"] : ["social", "menu"];
+    }
     const codes = await Promise.all(brands.map(({ build, deps }) => distribute(build, deps)));
     assert.deepEqual(codes, [0, 0]);
     assert.notEqual(brands[0].snapshots[0].ctx.tempDir, brands[1].snapshots[0].ctx.tempDir);
@@ -21,6 +26,9 @@ describe("Distribuição Expo por conta", () => {
       assert.equal(config.account, build.account);
       assert.equal(config.appLabel, build.account);
       assert.equal(config.theme.colors.primary, "#333333");
+      assert.deepEqual(config.theme.labels, { menu: "Menu " + build.account });
+      assert.deepEqual(config.theme.icons, { menu: { type: "ionicon", value: "icon-" + build.account } });
+      assert.deepEqual(config.theme.order, build.account === "demo" ? ["menu", "social"] : ["social", "menu"]);
       assert.equal(config.android?.key, undefined);
       assert.equal(key, false);
       assert.equal(local, false);
@@ -134,6 +142,7 @@ describe("Distribuição Expo por conta", () => {
   });
 
   for (const [label, change] of [
+    ["credencial em ícone", ({ config }) => { config.theme.icons = { menu: { token: "private-icons-sentinel" } }; }],
     ["conta divergente", ({ config }) => { config.account = "outra"; }],
     ["identificador divergente", ({ config }) => { config.appId = "com.example.outra"; }],
     ["URL sem TLS", ({ images }) => { images[0].uri = "http://assets.invalid/icon.png"; }],

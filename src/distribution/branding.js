@@ -43,7 +43,9 @@ function publicConfig({ account, platform, profile }, data) {
     ...selectFields(data, ["account", "appId", "appLabel", "themeName", "appDescription", "appShortDescription",
       "disabledInappPurchase", "premiumModal"]),
     versionLabel: profile.version, versionNumber: profile.buildNumber,
-    theme: selectFields(data.theme ?? {}, ["colors", "dimensions", "fontSize", "fontFamily", "navigationTabs", "screen", "screens"]),
+    theme: selectFields(data.theme ?? {}, [
+      "colors", "dimensions", "fontSize", "fontFamily", "labels", "icons", "order", "navigationTabs", "screen", "screens",
+    ]),
     android: selectFields(data.android ?? {}, ["appId"]),
     ios: selectFields(data.ios ?? {}, ["appId"]),
   };
