@@ -86,8 +86,10 @@ Projetos React Native clássicos gerenciados pelo framework gym.Millbody:
 
 Projetos usando o repositório `app-mobile` (Expo SDK ~57, RN 0.86, Yarn 1.x):
 - Detectado por: presença de `millbody.json` **e** (`app.config.ts` ou `app.json` com chave `expo` ou `expo` em `package.json`)
-- Comandos: `start`, `run-ios`, `run-android`, `build-android`, `build-ios`, `web`, `connect-alderaan`, `create`, `update-apk`
+- Comandos: `start`, `run-ios`, `run-android`, `build-android`, `build-ios`, `web`, `connect-alderaan`, `create`, `update-apk`, `build`, `submit`, `release`
 - Ferramentas: yarn, watchman, CocoaPods, JDK 17, Xcode, Android SDK
+
+Os comandos de [distribuição Expo por conta](#distribuição-expo-por-conta) também aceitam o clone do app antes da geração de `millbody.json`.
 
 ### Regras de detecção
 
@@ -345,6 +347,76 @@ millbody update-apk --account minha-conta
 millbody updateapp --account minha-conta
 millbody update-apk --account minha-conta --track prod
 ```
+
+---
+
+## Distribuição Expo por conta
+
+Use esta opção para marcas cujo código compartilhado já está no commit escolhido do app. As contas que dependem de modificações exclusivas em `accounts/*` devem manter o fluxo antigo até incorporar essas mudanças à base comum. `create` continua preparando branches. Para distribuir uma marca migrada, comece por `build`.
+
+Cada execução seleciona uma conta. Guarde seu perfil JSON fora do repositório e mantenha as chaves e senhas no ambiente privado do executor. O perfil contém os nomes das variáveis de ambiente. Os identificadores, números, caminhos e nomes do exemplo são fictícios.
+
+```json
+{
+  "account": "demo",
+  "android": {
+    "appId": "com.exemplo.demo",
+    "version": "3.2.0",
+    "buildNumber": 287,
+    "keystoreEnv": "DEMO_KEYSTORE",
+    "storePasswordEnv": "DEMO_STORE_PASSWORD",
+    "keyAlias": "upload",
+    "keyPasswordEnv": "DEMO_KEY_PASSWORD",
+    "certificateSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "playKeyEnv": "DEMO_PLAY_KEY"
+  },
+  "ios": {
+    "appId": "com.exemplo.demo",
+    "version": "3.2.0",
+    "buildNumber": 154,
+    "teamId": "EXAMPLE123",
+    "scheme": "Demo",
+    "ascKeyEnv": "DEMO_ASC_KEY"
+  }
+}
+```
+
+- **Android** — Instale o SDK, Java 17 ou superior, `bundletool`, `keytool` e `jarsigner`. Use o Gradle Wrapper gerado no projeto. Indique o caminho absoluto do keystore de upload, seu alias, as duas senhas por variáveis e a impressão SHA-256 do certificado de upload em 64 dígitos hexadecimais. Para o envio, indique o caminho absoluto do JSON da conta de serviço Google com acesso ao aplicativo.
+- **iOS** — Use macOS, Xcode com a equipe configurada para assinatura automática e CocoaPods. Confira o scheme do projeto gerado. A variável indicada por `ascKeyEnv` aponta para o caminho absoluto do arquivo JSON de chave do App Store Connect no formato Fastlane.
+- **Versões** — Preserve o identificador da loja e reserve o próximo número de build por conta e plataforma antes de executar. No Android, `buildNumber` corresponde ao `versionCode`. O CLI não coordena reservas entre máquinas.
+- **Envio** — Instale o Fastlane no `PATH`. Guarde o pacote, o manifesto e o recibo de beta juntos em área de acesso restrito. A simulação local não valida permissões, disponibilidade das lojas ou aceitação da assinatura.
+
+### millbody build
+
+Selecione `--account`, `--platform android|ios|all` e `--profile`. O parâmetro `--project` aponta para o checkout do app. Confira o commit de `HEAD` antes de distribuir. As edições locais ficam de fora. A cópia isolada recebe os dados e imagens da conta e executa o prebuild. `--output` permite escolher o diretório base de saída. Por padrão, cada pacote fica ao lado de `~/.millbody/builds/<conta>/<plataforma>/<número>/manifest.json`.
+
+Para o build real, forneça `EXPO_PUBLIC_API_URL` e `EXPO_PUBLIC_ALDERAAN_URL` com HTTPS no processo que inicia o CLI. Injete `EXPO_PUBLIC_ALDERAAN_TOKEN` para obter a configuração e `FA_TOKEN` para o registro privado de dependências, quando necessário. Não grave essas credenciais no projeto do app.
+
+```bash
+export PERFIL="$HOME/.millbody/profiles/demo.json"
+millbody build --project ./app-mobile --account demo --platform all --profile "$PERFIL" --dry-run
+```
+
+Após revisar a simulação, retire `--dry-run` para compilar. Se só uma plataforma falhar, selecione essa plataforma ao repetir o build. A compilação não envia arquivos às lojas.
+
+### millbody submit
+
+Envie o pacote referenciado por `--manifest` para uma plataforma por vez, com `--track beta`. O destino é a faixa de teste interno do Google Play ou o TestFlight da Apple. Use o mesmo perfil do build. O exemplo simula a operação. Retire `--dry-run` apenas para enviar.
+
+```bash
+export MANIFESTO="$HOME/.millbody/builds/demo/android/287/manifest.json"
+millbody submit --project ./app-mobile --account demo --platform android --profile "$PERFIL" --manifest "$MANIFESTO" --track beta --dry-run
+```
+
+### millbody release
+
+Promova o mesmo pacote enviado à beta, com seu manifesto e o recibo local `<artefato>.beta.json`. Se um envio for interrompido ou o estado remoto estiver incerto, confira a conta, o identificador, a versão e o número nas lojas antes de repetir. Não recrie o recibo manualmente.
+
+```bash
+millbody release --project ./app-mobile --account demo --platform android --profile "$PERFIL" --manifest "$MANIFESTO" --track production --dry-run
+```
+
+Para solicitar a promoção real, substitua `--dry-run` por `--confirm demo`. A confirmação deve coincidir com a conta escolhida. Confira a publicação gerenciada no Google Play antes de confirmar. Conforme a configuração, a aprovação pode resultar em publicação automática. Para o iOS, use `--platform ios` e o manifesto correspondente nos dois comandos.
 
 ---
 
