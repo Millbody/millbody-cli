@@ -59,3 +59,7 @@
 - A fixture de test/helpers/distribution.js usa um repositório local descartável com caminho contendo espaços, checkout sujo e configuração de outra marca. Os arquivos em HEAD são a fonte do build isolado.
 - Manter os testes de preflight alinhados com as ferramentas exigidas em src/distribution/workspace.js. Criar executáveis fictícios e injetar proc.execFile para conferir os requisitos sem depender da máquina.
 - Verificar simulação de envio com um recibo beta sintético e o mesmo SHA-256 do manifesto. Injetar transportes nos cenários de execução para garantir isolamento da loja e das assinaturas reais.
+
+## Configuração V2
+
+Validar a saída com a fixture pública do Rails e a configuração Expo desserializada. A API pública do Expo pode converter null em objeto vazio quando a configuração é enviada como objeto. Comparar o JSON completo.

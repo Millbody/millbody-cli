@@ -390,7 +390,7 @@ Cada execução seleciona uma conta. Guarde seu perfil JSON fora do repositório
 
 Selecione `--account`, `--platform android|ios|all` e `--profile`. O parâmetro `--project` aponta para o checkout do app. Confira o commit de `HEAD` antes de distribuir. As edições locais ficam de fora. A cópia isolada recebe os dados e imagens da conta e executa o prebuild. `--output` permite escolher o diretório base de saída. Por padrão, cada pacote fica ao lado de `~/.millbody/builds/<conta>/<plataforma>/<número>/manifest.json`.
 
-Para o build real, forneça `EXPO_PUBLIC_API_URL` e `EXPO_PUBLIC_ALDERAAN_URL` com HTTPS no processo que inicia o CLI. Injete `EXPO_PUBLIC_ALDERAAN_TOKEN` para obter a configuração e `FA_TOKEN` para o registro privado de dependências. As duas variáveis são obrigatórias. Não grave essas credenciais no projeto do app.
+Para o build real, forneça `EXPO_PUBLIC_API_URL` e a base HTTPS do Alderaan correspondente à versão do perfil. Na V1, use `EXPO_PUBLIC_ALDERAAN_URL`. Injete `EXPO_PUBLIC_ALDERAAN_TOKEN` para obter a configuração e `FA_TOKEN` para o registro privado de dependências. As duas variáveis são obrigatórias. Não grave essas credenciais no projeto do app.
 
 ```bash
 export PERFIL="$HOME/.millbody/profiles/demo.json"
@@ -398,6 +398,23 @@ millbody build --project ./app-mobile --account demo --platform all --profile "$
 ```
 
 Após revisar a simulação, retire `--dry-run` para compilar. Se só uma plataforma falhar, selecione essa plataforma ao repetir o build. A compilação não envia arquivos às lojas.
+
+#### Configuração publicada V2
+
+Antes do piloto, habilite a conta no backend em `MILLBODY_CONFIGURATION_V2_ACCOUNTS` e selecione um commit do app com suporte à V2. No perfil privado acima, acrescente estes dois campos ao lado de `account`, mantendo os blocos de plataforma.
+
+```json
+{
+  "configurationVersion": 2,
+  "assetHosts": ["assets.example.invalid"]
+}
+```
+
+Substitua o host pelo domínio exato das imagens da marca e defina `MILLBODY_ALDERAAN_V2_URL=https://api.example.invalid/api/alderaan/v2` com a base real. O CLI consulta `GET /api/alderaan/v2/:account/app` uma vez por execução, inclusive para `--platform all`. O modo `--dry-run` confere o perfil local e não consulta o servidor.
+
+O CLI valida conta e identificador por plataforma, baixa os PNGs por HTTPS sem token administrativo ou redirecionamento e compara SHA-256. Confirme a presença de icon e splashscreen. O arquivo millbody.json inclui campos legados e a configuração pública V2. Confira revisão e resumos dos ativos no manifesto. A versão da loja e o número do build continuam no perfil privado.
+
+Em caso de divergência, acesso negado ou conta desativada, o build V2 para. Para voltar à V1, remova os dois campos ou defina `configurationVersion` como 1, forneça a base antiga e execute um novo build. Desabilitar a conta no servidor também faz o app V2 voltar à consulta V1 quando receber a resposta explícita de desativação. Clientes antigos continuam com seus contratos existentes.
 
 ### millbody submit
 

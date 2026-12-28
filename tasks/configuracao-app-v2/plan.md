@@ -124,20 +124,20 @@ Itens de até 30 minutos, subdivididos por grupo de campos ou destino quando nec
 - [ ] T05 MEDIUM Projetar navegação, telas e Menu. Verificar aliases, índices esparsos e sentinelas.
 - [ ] T06 MEDIUM Expor REST administrativo e validar status, ativo, identidade e isolamento.
 - [ ] T07 MEDIUM Expor tipos e consulta GraphQL. Comparar resultados via specs dos dois contratos.
-- [ ] T08 MEDIUM Adaptar a seleção de versão no CLI e validar perfil, ativos e manifesto por conta.
-- [ ] T09 MEDIUM Produzir arquivo local compatível. Testar isolamento em paralelo e rejeição de segredos.
+- [x] T08 MEDIUM Adaptar a seleção de versão no CLI e validar perfil, ativos e manifesto por conta.
+- [x] T09 MEDIUM Produzir arquivo local compatível. Testar isolamento em paralelo e rejeição de segredos.
 - [ ] T10 MEDIUM Normalizar V2 no app e garantir a leitura V1 independente.
 - [ ] T11 MEDIUM Integrar cache, concorrência, troca de sessão e dados diferidos em testes Jest.
 - [ ] T12 MEDIUM Integrar store e abas. Cobrir todos os destinos registrados, inclusive Menu, Profile, Desafios, Chat e Healthy e rotas desconhecidas.
 - [ ] T13 MEDIUM Validar Expo Android e iOS por marca e conferir saídas de prebuild e identidade.
 - [ ] T14 MEDIUM Comparar web, Tauri e manifests Tizen e webOS. Validar D-pad, foco, Enter e Voltar em 1920×1080 via yarn tv:preview.
 - [ ] T15 MEDIUM Testar V1 no .NET e ferramentas legadas, comparar antes e depois da publicação e reversão do Studio.
-- [ ] T16 LOW Documentar matriz de compatibilidade, evidências, limitações e reversão em cada repositório.
+- [x] T16 LOW Documentar matriz de compatibilidade, evidências, limitações e reversão em cada repositório.
 
 ## Análise dual
 
 A revisão de riscos destacou a inclusão de credenciais no tradutor V1, o parâmetro de rota específico, a concorrência entre cache e consultas e a possibilidade de misturar revisões de ativos. As mitigações estão na projeção por lista positiva, validação de conta, identidade dos ativos e prioridade de leitura. A revisão de reuso identificou os tipos de tema GraphQL, tabNavigation, prepareBrand e os testes do Studio em spec/services/millbody_studio/theme_spec.rb e spec/requests/admin/millbody_screens_spec.rb. Reutilizar cada peça apenas onde a semântica for equivalente.
 
-## Decisões abertas para aprovação
+## Decisões aprovadas
 
-Confirmar os consumidores que devem ler V2 na primeira entrega, escopo dos campos e a estratégia de ativação por conta. Confirmar também REST de build e GraphQL de execução, mantendo as rotas V1 durante a migração. A decisão sobre aderência dos ativos depende do inventário técnico anterior à implementação.
+O plano integrado está em app-mobile. Nesta cópia os itens marcados representam a entrega do CLI. A V2 é explícita por perfil e mantém versões de loja independentes. O backend fornece a configuração administrativa REST e o app consome a projeção pública pelo GraphQL. O cliente .NET segue em V1. Procedimento e reversão no README. A suíte npm run test:coverage passou com 533 testes e 8 TODO. A conta sintética demo gerou millbody.json a partir da resposta Rails com igualdade de runtime e revisão no Zod do app. Sem distribuição às lojas.

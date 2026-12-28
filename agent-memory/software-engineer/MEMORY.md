@@ -103,3 +103,7 @@
 ## Distribuição Expo
 
 A detecção de distribuição independe de millbody.json. O snapshot usa HEAD fixado e exclui configurações locais e chaves rastreadas. O preinstall do consumidor exige FA_TOKEN e escreve .npmrc e .yarnrc.yml, removidos antes de prebuild --no-install. iOS instala os pods separadamente. O perfil e os manifestos ficam fora do projeto. Validar recibos locais também em dry-run. As referências de assinatura não devem ser copiadas para millbody.json, consumido pelo JavaScript.
+
+## Configuração V2
+
+O perfil privado opta pela versão 2 e define assetHosts. A execução compartilha uma resposta REST entre as plataformas e registra a revisão e os hashes em cada manifesto. O CLI projeta apenas campos públicos em millbody.json. A V1 segue padrão.
