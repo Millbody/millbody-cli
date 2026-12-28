@@ -53,3 +53,9 @@
 - Baseline: 347 pass, 0 fail, 9 todo → após F6: 358 pass, 0 fail, 9 todo
 - F6 adicionou 11 testes e2e em `test/e2e.arch.test.js`
 - postinstall: "pkgDir dentro de node_modules" test já existe em `test/postinstall.test.js` (linha 58)
+
+## Distribuição Expo
+
+- A fixture de test/helpers/distribution.js usa um repositório local descartável com caminho contendo espaços, checkout sujo e configuração de outra marca. Os arquivos em HEAD são a fonte do build isolado.
+- Manter os testes de preflight alinhados com as ferramentas exigidas em src/distribution/workspace.js. Criar executáveis fictícios e injetar proc.execFile para conferir os requisitos sem depender da máquina.
+- Verificar simulação de envio com um recibo beta sintético e o mesmo SHA-256 do manifesto. Injetar transportes nos cenários de execução para garantir isolamento da loja e das assinaturas reais.

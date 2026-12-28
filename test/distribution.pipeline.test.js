@@ -202,3 +202,64 @@ describe("Distribuição Expo por conta", () => {
     assert.equal(verified.length, 1);
   });
 });
+
+describe("Falhas e retomada de distribuição", () => {
+  it("simula envio e promoção com recibo correspondente, sem credenciais nem execução externa", async (t) => {
+    const repo = project(t);
+    const { build, deps, submit, release, manifest, common } = brand(repo);
+    await distribute(build, deps);
+    const report = read(manifest());
+    const dir = path.dirname(manifest());
+    const receipt = path.join(dir, report.artifact + ".beta.json");
+    const dry = { env: repo.env, log() {}, run() { assert.fail("simulação não executa ferramentas"); } };
+    const simulate = { ...release, dryRun: true, confirm: undefined };
+    assert.equal(await distribute({ ...submit, dryRun: true }, dry), 0);
+    assert.equal(fs.existsSync(receipt), false);
+    await assert.rejects(distribute(simulate, dry), /recibo/i);
+    write(receipt, { account: build.account, platform: build.platform, ...common, sha256: report.sha256 });
+    const files = fs.readdirSync(dir);
+    assert.equal(await distribute(simulate, dry), 0);
+    assert.deepEqual(fs.readdirSync(dir), files);
+  });
+
+  it("recusa saída no projeto e atalhos de marca, inclusive em simulação", async (t) => {
+    const repo = project(t);
+    const { build, deps } = brand(repo);
+    fs.mkdirSync(repo.output);
+    fs.symlinkSync(repo.projectDir, path.join(repo.output, build.account));
+    await assert.rejects(distribute({ ...build, dryRun: true }, deps), /link/i);
+    await assert.rejects(distribute({ ...build, output: repo.file("builds"), dryRun: true }, deps), /output/i);
+    assert.equal(fs.existsSync(repo.file("builds")), false);
+  });
+
+  it("remove o artefato parcial se faltar espaço na cópia", async (t) => {
+    const { build, deps, manifest } = brand(project(t));
+    const copy = fs.copyFileSync;
+    t.mock.method(fs, "copyFileSync", (...args) => {
+      if (!args[1].endsWith(".aab")) return copy(...args);
+      fs.writeFileSync(args[1], "parcial");
+      throw new Error("sem espaço");
+    });
+    await assert.rejects(distribute(build, deps), /sem espaço/);
+    assert.equal(fs.existsSync(path.dirname(manifest())), false);
+  });
+
+  it("recusa manifesto ausente ou inválido sem chamar a loja", async (t) => {
+    const repo = project(t);
+    const { submit, deps, sent } = brand(repo);
+    await assert.rejects(distribute(submit, deps), /manifesto/i);
+    await assert.rejects(distribute({ ...submit, manifest: repo.file("local.txt") }, deps), /manifesto/i);
+    assert.deepEqual(sent, []);
+  });
+
+  it("interrompe as duas plataformas, descarta temporários e remove ouvintes ao receber SIGINT", async (t) => {
+    const { build, deps, snapshots, manifest } = brand(project(t));
+    const initial = ["SIGINT", "SIGTERM"].map((name) => process.listenerCount(name));
+    deps.verifyNative = async () => process.emit("SIGINT");
+    await assert.rejects(distribute({ ...build, platform: "all" }, deps), /cancelada/i);
+    assert.deepEqual(["SIGINT", "SIGTERM"].map((name) => process.listenerCount(name)), initial);
+    assert.equal(snapshots.length, 1);
+    assert.equal(fs.existsSync(snapshots[0].ctx.tempDir), false);
+    assert.equal(fs.existsSync(manifest()), false);
+  });
+});

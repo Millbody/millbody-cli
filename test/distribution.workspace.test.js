@@ -113,6 +113,10 @@ describe("Área temporária de distribuição", () => {
       if (file === "java") return done(null, "", 'openjdk version "17.0"');
       return done(new Error("ausente"));
     });
+    await assert.rejects(checkTools({ platform: "android", env }), /java/);
+    for (const name of ["java", "bundletool", "jarsigner", "tar", "codesign", "plutil", "unzip", "xcodebuild"]) {
+      fs.writeFileSync(path.join(repo.root, name), "", { mode: 0o700 });
+    }
     await assert.rejects(checkTools({ platform: "android", env }), /corepack/);
     await assert.rejects(checkTools({ platform: "ios", env }), /cocoapods/);
     for (const tool of ["git", "yarn", "pod"]) fs.writeFileSync(path.join(repo.root, tool), "");
