@@ -9,6 +9,19 @@ export async function checkTools({ platform, env, track }) {
   const keys = track ? ["fastlane"] : ["git", "yarn"];
   if (platform === "ios") keys.push("xcode", ...(track ? [] : ["cocoapods"]));
   else keys.push("jdk17", ...(track ? [] : ["android-sdk"]));
+  const tools = platform === "ios" ? ["codesign", "unzip", "plutil"] : ["java", "bundletool"];
+  if (!track) tools.push("tar", platform === "ios" ? "xcodebuild" : "jarsigner");
+  for (const tool of tools) {
+    const available = (env.PATH ?? "").split(path.delimiter).some((dir) => {
+      try {
+        fs.accessSync(path.join(dir, tool), fs.constants.X_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    if (!available) throw new Error("Instale " + tool + " e inclua no PATH.");
+  }
   const checks = await evaluateRequirements({
     reqs: requirements.filter((item) => keys.includes(item.key)),
     deps: { env, existsSync: fs.existsSync },

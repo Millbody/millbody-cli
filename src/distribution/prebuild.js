@@ -52,5 +52,8 @@ export async function prebuild(ctx) {
   } finally {
     for (const file of [".npmrc", ".yarnrc.yml"]) fs.rmSync(path.join(cwd, file), { force: true });
   }
-  await run("yarn", ["prebuild", "--clean", "--platform", ctx.platform], { cwd, env: safe, signal });
+  await run("yarn", ["prebuild", "--clean", "--no-install", "--platform", ctx.platform], { cwd, env: safe, signal });
+  if (ctx.platform === "ios") {
+    await run("pod", ["install"], { cwd: path.join(cwd, "ios"), env: safe, signal });
+  }
 }
