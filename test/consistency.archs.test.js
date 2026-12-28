@@ -5,22 +5,22 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import commands, { globalFlags } from "../src/commands/registry.js";
 import { renderGeneralHelp } from "../src/help.js";
-import { EXPO_COMMAND_MAP } from "../src/arch/expoCommands.js";
+import { distributionCommands } from "../src/distribution/options.js";
+import { EXPO_COMMAND_MAP, makeExpoHandlers } from "../src/arch/expoCommands.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const UTILITY_COMMANDS = new Set(["doctor", "setup"]);
 
 describe("[consistência] archs ↔ expoCommands (O3)", () => {
-  it("todo comando do registry que suporta expo tem linha em EXPO_COMMAND_MAP", () => {
+  it("cada comando Expo possui um único executor de script ou distribuição", () => {
     const mapped = new Set(EXPO_COMMAND_MAP.map((r) => r.command));
+    const handlers = makeExpoHandlers();
     for (const cmd of commands) {
       if (!cmd.archs.includes("expo")) continue;
       if (UTILITY_COMMANDS.has(cmd.name)) continue;
-      assert.ok(
-        mapped.has(cmd.name),
-        `Comando expo "${cmd.name}" não tem linha (mapeamento ou unsupported) em EXPO_COMMAND_MAP`
-      );
+      assert.equal(typeof handlers[cmd.name], "function", cmd.name);
+      assert.notEqual(mapped.has(cmd.name), distributionCommands.includes(cmd.name), cmd.name);
     }
   });
 
