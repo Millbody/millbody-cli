@@ -54,7 +54,12 @@ export async function distribute(options, deps = {}) {
       };
       const { account, platform, profile } = ctx;
       log(`${dryRun ? "Simulação " : ""}${template} ${account} ${platform} ${profile.appId} ${profile.version} (${profile.buildNumber}) ${commit ?? ctx.track}`);
-      if (template === "build") log(`Configuração de marca V${ctx.configurationVersion}`);
+      if (template === "build") {
+        log(`Configuração de marca V${ctx.configurationVersion}`);
+        const push = ctx.messagePush ? "perfil configurado, depende de autorização no servidor" :
+          profile.messagePush?.enabled === false ? "desativado no perfil" : "pendente de configuração";
+        log(`Mensagens push (${platform}) • ${push}`);
+      }
       try {
         (deps.validateNativeProfile ?? validateNativeProfile)({ ...ctx, dryRun: ctx.dryRun || Boolean(ctx.track) });
         if (ctx.track) (deps.validateStoreProfile ?? validateStoreProfile)(ctx);
