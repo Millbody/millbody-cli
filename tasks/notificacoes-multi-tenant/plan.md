@@ -10,5 +10,5 @@ Preservar a ficha de loja e o comportamento de perfis sem push. Impedir divergê
 Validar messagePush no perfil por plataforma antes da build. Limitar a produção nas builds de loja. Projetar apenas dados públicos do cliente Android no snapshot. Reutilizar app.json e vincular manifesto ao destino. A sessão no backend autoriza cada conta.
 
 ## 3. TASKS
-- [ ] Validar e preparar configuração temporária.
-- [ ] Testar isolamento e compatibilidade e documentar uso.
+- [x] Validar e preparar configuração temporária.
+- [x] Testar isolamento e compatibilidade e documentar uso.

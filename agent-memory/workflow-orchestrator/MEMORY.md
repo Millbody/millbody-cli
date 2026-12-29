@@ -133,3 +133,7 @@ O reconhecimento padrão do Expo depende de millbody.json. Um clone limpo precis
 ## Dependências transitivas de desenvolvimento
 
 Para correções de dependências do ESLint dentro da faixa já permitida, conferir a entrada packages e a árvore dependencies no package-lock v2, além do seletor equivalente no Yarn 1. Validar npm ci e yarn install --frozen-lockfile em diretórios separados com --ignore-scripts para evitar o setup automático. Preservar as edições locais da master em qualquer integração dos lockfiles.
+
+## Mensagens multi-tenant
+
+O perfil por plataforma é opcional. Validar dados públicos antes da build e comparar pushDestination ao reutilizar o manifesto. Não aplicar provisionamento automático.
