@@ -49,7 +49,7 @@ export async function saveBuild(ctx, directory) {
   try {
     fs.copyFileSync(ctx.artifact, target, fs.constants.COPYFILE_EXCL);
     required(await digest(target) === sha256, "Pacote modificado durante a cópia.");
-    const report = { ...identity(ctx), commit: ctx.commit, artifact: file, sha256, configuration: ctx.configuration };
+    const report = { ...identity(ctx), pushDestination: ctx.pushDestination, commit: ctx.commit, artifact: file, sha256, configuration: ctx.configuration };
     fs.writeFileSync(manifest, JSON.stringify(report, null, 2) + "\n", { flag: "wx", mode: 0o600 });
     return manifest;
   } catch (error) {
@@ -65,7 +65,7 @@ export async function readBuild(ctx, file) {
   } catch {
     throw new Error("Manifesto ausente ou inválido.");
   }
-  required(Object.entries(identity(ctx)).every(([key, value]) => data?.[key] === value) &&
+  required(data?.pushDestination === ctx.pushDestination && Object.entries(identity(ctx)).every(([key, value]) => data?.[key] === value) &&
     /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(data.commit) && data.artifact === filename(ctx),
     "Manifesto incompatível com a conta, plataforma ou versão.");
   const root = path.dirname(fs.realpathSync(file));

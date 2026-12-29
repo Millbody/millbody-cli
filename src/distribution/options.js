@@ -1,3 +1,4 @@
+import { messagePushProfile } from "./message-push.js";
 import fs from "node:fs";
 import path from "node:path";
 import { configurationProfile } from "./configuration.js";
@@ -71,6 +72,6 @@ export function readProfiles(options) {
       (target === "android" && item.buildNumber > 2100000000)) {
       throw new Error(`Confira appId, version (x.y.z) e buildNumber no perfil ${target}.`);
     }
-    return { ...configuration, platform: target, profile: item, account, track, dryRun: Boolean(dryRun) };
+    return { ...configuration, ...messagePushProfile(item, target, projectDir, build), platform: target, profile: item, account, track, dryRun: Boolean(dryRun) };
   });
 }

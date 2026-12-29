@@ -1,9 +1,11 @@
+import { stageMessagePush } from "./message-push.js";
 import fs from "node:fs";
 import path from "node:path";
 import { prepareBrand } from "./branding.js";
 import { execute, snapshot } from "./workspace.js";
 
-function applyVersion({ projectDir, profile, platform }) {
+function applyVersion(ctx) {
+  const { projectDir, profile, platform } = ctx;
   const { version, buildNumber, appId, teamId } = profile;
   const configPath = path.join(projectDir, "app.config.ts");
   const config = fs.readFileSync(configPath, "utf8");
@@ -23,6 +25,7 @@ function applyVersion({ projectDir, profile, platform }) {
   } else {
     app.expo.android = { ...app.expo.android, package: appId, versionCode: buildNumber };
   }
+  stageMessagePush(ctx, app.expo, config);
   fs.writeFileSync(appPath, JSON.stringify(app));
 }
 
